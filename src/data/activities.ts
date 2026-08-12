@@ -58,7 +58,8 @@ export const activities: ActivityDefinition[] = [
     emoji: "🎮",
     color: "#ff79ae",
     route: "/games",
-    unlockStars: 12,
+    // 学习游戏本身就是练习入口，不用先攒星星才能开始。
+    unlockStars: 0,
     order: 6,
   },
 ];

@@ -6,6 +6,26 @@ import ActivityHeader from "@/ui/ActivityHeader.vue";
 const router = useRouter();
 const games = [
   {
+    id: "energy-monsters",
+    title: "彩虹能量勇士",
+    subtitle: "答题蓄力，释放彩虹魔法击退三只怪兽",
+    emoji: "⚡",
+    route: "/games/energy-monsters",
+    color: "#ff6f91",
+    skill: "综合闯关",
+    featured: true,
+  },
+  {
+    id: "sun-garden",
+    title: "向日葵花园守护战",
+    subtitle: "收集阳光，用知识星星守护笑脸花园",
+    emoji: "🌻",
+    route: "/games/sun-garden",
+    color: "#f4b942",
+    skill: "花园防守",
+    featured: true,
+  },
+  {
     id: "memory",
     title: "记忆翻牌",
     subtitle: "翻开卡片，找到一样的小伙伴",
@@ -13,6 +33,7 @@ const games = [
     route: "/games/memory",
     color: "#8b7bff",
     skill: "记忆力",
+    featured: false,
   },
   {
     id: "balloon",
@@ -22,6 +43,7 @@ const games = [
     route: "/games/balloon",
     color: "#58b8ff",
     skill: "心算力",
+    featured: false,
   },
   {
     id: "word-whack",
@@ -31,6 +53,7 @@ const games = [
     route: "/games/word-whack",
     color: "#ff8d70",
     skill: "反应力",
+    featured: false,
   },
 ];
 </script>
@@ -55,9 +78,11 @@ const games = [
         v-for="game in games"
         :key="game.id"
         class="game-card"
+        :class="{ 'game-card--featured': game.featured }"
         :style="{ '--game-color': game.color }"
         @click="router.push(game.route)"
       >
+        <span v-if="game.featured" class="game-card__new">全新闯关</span>
         <span class="game-card__skill"
           ><Hand :size="15" /> {{ game.skill }}</span
         ><span class="game-card__emoji">{{ game.emoji }}</span>

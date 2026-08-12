@@ -49,6 +49,42 @@ function openIsland(island: ActivityDefinition) {
       </div>
     </section>
 
+    <section class="featured-adventures" aria-labelledby="adventure-title">
+      <div class="section-heading section-heading--compact">
+        <div>
+          <p class="eyebrow">今天就能玩的故事关卡</p>
+          <h2 id="adventure-title">选一个任务，边玩边学</h2>
+        </div>
+        <span class="featured-adventures__free">✨ 无需星星解锁</span>
+      </div>
+      <div class="featured-adventures__grid">
+        <button
+          class="adventure-promo adventure-promo--energy"
+          @click="router.push('/games/energy-monsters')"
+        >
+          <span class="adventure-promo__scene" aria-hidden="true">🦸🌈👾</span>
+          <span class="adventure-promo__copy">
+            <small>三关连续冒险 · 数学 + 识字 + 英语</small>
+            <strong>彩虹能量勇士</strong>
+            <span>答题蓄能量，点能量球赶走 3 只捣蛋怪</span>
+          </span>
+          <ChevronRight />
+        </button>
+        <button
+          class="adventure-promo adventure-promo--garden"
+          @click="router.push('/games/sun-garden')"
+        >
+          <span class="adventure-promo__scene" aria-hidden="true">🌻☀️🦠</span>
+          <span class="adventure-promo__copy">
+            <small>两波花园守护 · 每回合三步</small>
+            <strong>向日葵花园守护战</strong>
+            <span>收阳光、答小题、发射知识星星</span>
+          </span>
+          <ChevronRight />
+        </button>
+      </div>
+    </section>
+
     <section class="island-section" aria-labelledby="island-title">
       <div class="section-heading">
         <div>
@@ -168,8 +204,8 @@ function openIsland(island: ActivityDefinition) {
             progress.chestClaimed
               ? "明天再来完成新的挑战吧！"
               : progress.chestReady
-              ? "快来看看里面有什么惊喜。"
-              : `还差 ${progress.dailyTasks.length - progress.completedDailyTasks} 项任务`
+                ? "快来看看里面有什么惊喜。"
+                : `还差 ${progress.dailyTasks.length - progress.completedDailyTasks} 项任务`
           }}
         </p>
         <button

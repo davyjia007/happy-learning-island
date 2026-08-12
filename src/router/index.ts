@@ -55,6 +55,16 @@ const router = createRouter({
       component: () => import("@/views/games/WordWhackGame.vue"),
     },
     {
+      path: "/games/energy-monsters",
+      name: "energy-monsters",
+      component: () => import("@/views/games/EnergyMonsterGame.vue"),
+    },
+    {
+      path: "/games/sun-garden",
+      name: "sun-garden",
+      component: () => import("@/views/games/SunGardenGame.vue"),
+    },
+    {
       path: "/rewards",
       name: "rewards",
       component: () => import("@/views/RewardsView.vue"),
