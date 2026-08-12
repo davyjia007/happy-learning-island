@@ -2,7 +2,7 @@ import type { Question } from "@/types/learning";
 
 export type MathQuestionType =
   "addition" | "subtraction" | "compare" | "count" | "pattern" | "order";
-const ranges = { 1: 5, 2: 10, 3: 20, 4: 99 } as const;
+const ranges = { 1: 3, 2: 5, 3: 10, 4: 20 } as const;
 const icons = ["🍎", "🍓", "⭐", "🐟", "🦋"];
 
 function randomInt(min: number, max: number) {
@@ -21,23 +21,63 @@ function uniqueAnswers(correct: number, min = 0, max = 100) {
   return [...answers].sort(() => Math.random() - 0.5);
 }
 
+function twoFriendlyAnswers(correct: number, min = 1, max = 3) {
+  const alternative = correct === max ? correct - 1 : correct + 1;
+  return [correct, Math.max(min, alternative)].sort(() => Math.random() - 0.5);
+}
+
+function generateKindergartenQuestion(): Question<string | number> {
+  const id = `kindergarten-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+  const icon = icons[randomInt(0, icons.length - 1)];
+  const useAddition = Math.random() < 0.35;
+
+  if (useAddition) {
+    const a = randomInt(1, 2);
+    const b = randomInt(1, 3 - a);
+    const correct = a + b;
+    return {
+      id,
+      prompt: "两边的小伙伴合在一起，一共有几个？",
+      visual: `${icon.repeat(a)} + ${icon.repeat(b)}`,
+      answers: twoFriendlyAnswers(correct),
+      correctAnswer: correct,
+      explanation: `先数左边 ${a} 个，再接着数右边 ${b} 个，一共 ${correct} 个。`,
+      speak: "先数左边，再数右边。两边合在一起，一共有几个？",
+    };
+  }
+
+  const count = randomInt(1, 3);
+  return {
+    id,
+    prompt: `帮小动物数一数，一共有几个${icon}？`,
+    visual: icon.repeat(count),
+    answers: twoFriendlyAnswers(count),
+    correctAnswer: count,
+    explanation: `用小手指一个一个点：${Array.from({ length: count }, (_, i) => i + 1).join("、")}，一共 ${count} 个。`,
+    speak: "用小手指一个一个点，数一数，一共有几个？",
+  };
+}
+
 export function generateMathQuestion(
   level: 1 | 2 | 3 | 4,
   forcedType?: MathQuestionType,
 ): Question<string | number> {
+  if (level === 1 && !forcedType) return generateKindergartenQuestion();
   const max = ranges[level];
   const available: MathQuestionType[] =
     level === 1
-      ? ["addition", "count", "compare", "pattern"]
+      ? ["addition", "count"]
       : level === 2
-        ? ["addition", "subtraction", "count", "compare", "pattern", "order"]
-        : ["addition", "subtraction", "compare", "pattern", "order"];
+        ? ["addition", "count", "compare"]
+        : level === 3
+          ? ["addition", "subtraction", "count", "compare", "pattern"]
+          : ["addition", "subtraction", "compare", "pattern", "order"];
   const type = forcedType ?? available[randomInt(0, available.length - 1)];
   const id = `${type}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 
   if (type === "addition") {
-    const a = randomInt(level === 4 ? 10 : 0, max);
-    const b = randomInt(level === 4 ? 10 : 0, Math.max(1, max - a));
+    const a = randomInt(level === 4 ? 2 : 0, max);
+    const b = randomInt(0, Math.max(1, max - a));
     const correct = a + b;
     const icon = icons[randomInt(0, icons.length - 1)];
     return {
@@ -118,6 +158,9 @@ export function generateMathQuestion(
   };
 }
 
-export function generateChallenge(level: 1 | 2 | 3 | 4, count = 7) {
+export function generateChallenge(
+  level: 1 | 2 | 3 | 4,
+  count = level === 1 ? 5 : 7,
+) {
   return Array.from({ length: count }, () => generateMathQuestion(level));
 }

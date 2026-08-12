@@ -1,6 +1,13 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { Play, Trophy, Sparkles, ChevronRight } from "@lucide/vue";
+import {
+  Play,
+  Trophy,
+  Sparkles,
+  ChevronRight,
+  Volume2,
+  Lightbulb,
+} from "@lucide/vue";
 import ActivityHeader from "@/ui/ActivityHeader.vue";
 import AnswerChoices from "@/ui/AnswerChoices.vue";
 import LevelComplete from "@/ui/LevelComplete.vue";
@@ -13,31 +20,39 @@ const progress = useProgressStore();
 const levels = [
   {
     id: 1 as const,
-    label: "数字小芽",
-    range: "0～5",
-    emoji: "🌱",
+    label: "小手数一数",
+    range: "1～3 · 两个答案",
+    emoji: "🐣",
     color: "#52c99a",
+    age: "幼儿园启蒙",
+    detail: "看图片、点着数，不考符号",
   },
   {
     id: 2 as const,
-    label: "加减乐园",
-    range: "0～10",
+    label: "数字小花园",
+    range: "0～5",
     emoji: "🎡",
     color: "#58b8ff",
+    age: "幼儿园进阶",
+    detail: "数数和简单合并",
   },
   {
     id: 3 as const,
     label: "智慧森林",
-    range: "0～20",
+    range: "0～10",
     emoji: "🌳",
     color: "#8f83ef",
+    age: "幼小衔接",
+    detail: "加入简单加减和比较",
   },
   {
     id: 4 as const,
     label: "数字城堡",
-    range: "两位数",
+    range: "0～20",
     emoji: "🏰",
     color: "#f19a54",
+    age: "小学一年级",
+    detail: "规律、排序和综合挑战",
   },
 ];
 const level = ref<1 | 2 | 3 | 4>(progress.settings.difficulty);
@@ -48,23 +63,32 @@ const done = ref(false);
 const started = ref(false);
 const answered = ref(false);
 const current = computed(() => questions.value[index.value]);
+const hintVisible = ref(false);
+const guideMessage = ref("我会陪你一起数，答错也没关系哦！");
 
 function startChallenge(chosen = level.value) {
   level.value = chosen;
   progress.setSetting("difficulty", chosen);
-  questions.value = generateChallenge(chosen, 7);
+  questions.value = generateChallenge(chosen);
   index.value = 0;
   correct.value = 0;
   done.value = false;
   started.value = true;
   answered.value = false;
-  soundManager.play("tap");
+  hintVisible.value = false;
+  guideMessage.value =
+    chosen === 1
+      ? "伸出小手指，一个一个点着数，我们出发吧！"
+      : "慢慢看、认真想，你一定可以！";
+  void soundManager.play("tap");
+  window.setTimeout(speakQuestion, 120);
 }
 
 function handleCorrect() {
   correct.value += 1;
   answered.value = true;
-  window.setTimeout(next, 700);
+  guideMessage.value = "耶！你和数字成为好朋友啦！";
+  window.setTimeout(next, 1350);
 }
 
 function next() {
@@ -79,7 +103,27 @@ function next() {
   } else {
     index.value += 1;
     answered.value = false;
+    hintVisible.value = false;
+    guideMessage.value = "看看图片，用小手指点一点吧。";
+    window.setTimeout(speakQuestion, 120);
   }
+}
+
+function speakQuestion() {
+  if (!current.value) return;
+  soundManager.speak(
+    current.value.speak ?? current.value.prompt.replace(/[？?]/g, ""),
+  );
+}
+
+function showHint() {
+  hintVisible.value = true;
+  guideMessage.value = current.value.explanation ?? "用小手指慢慢数一数。";
+  soundManager.speak(guideMessage.value);
+}
+
+function handleRetry() {
+  guideMessage.value = "没关系，小手指一个一个点，再数一次。";
 }
 </script>
 
@@ -96,7 +140,7 @@ function next() {
           <p class="eyebrow">无限动态题库</p>
           <h1>选择今天的冒险路线</h1>
           <p>
-            每次都会生成不一样的题目。加法、减法、比较、排序和找规律，一起出发吧！
+            从实物数数开始，再慢慢认识加减、比较、排序和规律。每个孩子都能找到合适的一关。
           </p>
         </div>
         <div class="math-intro__mascot" aria-hidden="true">
@@ -114,7 +158,9 @@ function next() {
           <span class="level-card__number">第 {{ item.id }} 关</span
           ><span class="level-card__emoji">{{ item.emoji }}</span>
           <h2>{{ item.label }}</h2>
-          <p>数字范围：{{ item.range }}</p>
+          <strong class="level-card__age">{{ item.age }}</strong>
+          <p>{{ item.range }}</p>
+          <small>{{ item.detail }}</small>
           <span class="level-card__go"
             ><Play :size="19" /> 开始闯关 <ChevronRight :size="18"
           /></span>
@@ -122,8 +168,8 @@ function next() {
       </section>
       <aside class="math-promise">
         <Sparkles /><span
-          ><strong>超过 100 道动态变化</strong
-          ><small>每关 7 个小挑战，难度会慢慢增加</small></span
+          ><strong>第 1 关专为幼儿园孩子重做</strong
+          ><small>只有 5 个小挑战、1～3 个实物、两个大答案按钮</small></span
         >
       </aside>
     </template>
@@ -149,6 +195,13 @@ function next() {
           ></span>
         </div>
         <div class="math-visual">{{ current.visual }}</div>
+        <div
+          class="mascot-guide"
+          :class="{ 'mascot-guide--celebrate': answered }"
+        >
+          <span aria-hidden="true">🐰</span>
+          <p>{{ guideMessage }}</p>
+        </div>
         <p class="eyebrow">
           {{
             current.visual === "从小到大排队" ||
@@ -158,11 +211,23 @@ function next() {
           }}
         </p>
         <h2 class="math-prompt">{{ current.prompt }}</h2>
+        <div class="learning-help-row">
+          <button class="listen-again" @click="speakQuestion">
+            <Volume2 /> 听题目
+          </button>
+          <button class="hint-button" @click="showHint">
+            <Lightbulb /> 给我一点提示
+          </button>
+        </div>
+        <p v-if="hintVisible" class="learning-hint">
+          💡 {{ current.explanation }}
+        </p>
         <AnswerChoices
           :answers="current.answers"
           :correct-answer="current.correctAnswer"
           :disabled="answered"
           @correct="handleCorrect"
+          @retry="handleRetry"
         />
       </template>
     </section>

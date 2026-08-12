@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
+import { Play } from "@lucide/vue";
 import ActivityHeader from "@/ui/ActivityHeader.vue";
 import LevelComplete from "@/ui/LevelComplete.vue";
 import { generateMathQuestion } from "@/utils/mathGenerator";
@@ -7,6 +8,7 @@ import { useProgressStore } from "@/stores/progress";
 import { soundManager } from "@/services/sound";
 
 const progress = useProgressStore();
+const started = ref(false);
 const round = ref(0);
 const total = 7;
 const correct = ref(0);
@@ -19,6 +21,17 @@ function reset() {
   correct.value = 0;
   done.value = false;
   question.value = generateMathQuestion(2, "addition");
+}
+async function start() {
+  started.value = true;
+  reset();
+  await soundManager.unlock();
+  await soundManager.play("level");
+  soundManager.speak("数字气球起飞啦！算一算，再点正确的气球。");
+  window.setTimeout(speakQuestion, 1300);
+}
+function speakQuestion() {
+  soundManager.speak(question.value.speak ?? question.value.prompt);
 }
 function choose(answer: number) {
   if (answer !== question.value.correctAnswer) {
@@ -42,6 +55,7 @@ function choose(answer: number) {
     } else {
       round.value += 1;
       question.value = generateMathQuestion(2, "addition");
+      window.setTimeout(speakQuestion, 150);
     }
   }, 450);
 }
@@ -54,8 +68,19 @@ function choose(answer: number) {
       subtitle="算出答案，点中正确的气球"
       emoji="🎈"
     />
+    <section v-if="!started" class="story-start story-start--balloon">
+      <div class="story-start__scene" aria-hidden="true">
+        <span>🎈</span><span>🔢</span><span>🎈</span>
+      </div>
+      <p class="eyebrow">心算小游戏</p>
+      <h1>找到会发光的答案气球</h1>
+      <p>听一听题目，算出答案，再点击正确的气球。点错不会扣分。</p>
+      <button class="primary-button primary-button--large" @click="start">
+        <Play fill="currentColor" /> 听声音并开始
+      </button>
+    </section>
     <LevelComplete
-      v-if="done"
+      v-else-if="done"
       :correct="correct"
       :total="total"
       title="气球派对成功！"
@@ -68,6 +93,9 @@ function choose(answer: number) {
         </div>
         <p>第 {{ round + 1 }}/{{ total }} 题</p>
         <div class="balloon-question">{{ question.prompt }}</div>
+        <button class="listen-again balloon-listen" @click="speakQuestion">
+          🔊 听一遍题目
+        </button>
         <div class="balloon-field">
           <button
             v-for="(answer, index) in answers"

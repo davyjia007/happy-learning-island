@@ -40,5 +40,6 @@ declare module "@lucide/vue" {
   export const TrendingUp: IconComponent;
   export const Trophy: IconComponent;
   export const Volume2: IconComponent;
+  export const VolumeX: IconComponent;
   export const Languages: IconComponent;
 }

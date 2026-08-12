@@ -14,6 +14,7 @@ const emit = defineEmits<{
 }>();
 const selected = ref<string | number | null>(null);
 const isCorrect = ref(false);
+const praise = ref("太棒啦！你答对了！");
 
 watch(
   () => props.correctAnswer,
@@ -28,10 +29,12 @@ function choose(answer: string | number) {
   selected.value = answer;
   isCorrect.value = answer === props.correctAnswer;
   if (isCorrect.value) {
-    soundManager.play("correct");
+    void soundManager.play("correct");
+    praise.value = soundManager.praise();
     emit("correct", answer);
   } else {
-    soundManager.play("retry");
+    void soundManager.play("retry");
+    soundManager.retry();
     emit("retry", answer);
   }
 }
@@ -61,7 +64,13 @@ function choose(answer: string | number) {
         :class="{ 'kind-feedback--good': isCorrect }"
         role="status"
       >
-        {{ isCorrect ? "太棒啦！你答对了！" : "差一点点，再想一想～" }}
+        <span v-if="isCorrect" class="feedback-stars" aria-hidden="true"
+          >⭐ ✨ 🌟</span
+        >
+        <strong>{{ isCorrect ? praise : "差一点点，再试一次吧！" }}</strong>
+        <span class="feedback-friend" aria-hidden="true">{{
+          isCorrect ? "🐰🎉" : "🐻💛"
+        }}</span>
       </div>
     </Transition>
   </div>

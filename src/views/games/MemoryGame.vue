@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { RotateCcw } from "@lucide/vue";
+import { Play, RotateCcw } from "@lucide/vue";
 import ActivityHeader from "@/ui/ActivityHeader.vue";
 import LevelComplete from "@/ui/LevelComplete.vue";
 import { useProgressStore } from "@/stores/progress";
@@ -15,6 +15,7 @@ interface Card {
 }
 const symbols = ["🐶", "🐱", "🐼", "🦊", "🐸", "🦁"];
 const progress = useProgressStore();
+const started = ref(false);
 const cards = ref<Card[]>([]);
 const locked = ref(false);
 const moves = ref(0);
@@ -38,6 +39,13 @@ function reset() {
   locked.value = false;
   moves.value = 0;
 }
+async function start() {
+  started.value = true;
+  reset();
+  await soundManager.unlock();
+  await soundManager.play("level");
+  soundManager.speak("翻开两张卡片，找到一样的动物朋友吧！");
+}
 function flip(card: Card) {
   if (locked.value || card.flipped || card.matched || complete.value) return;
   soundManager.play("tap");
@@ -51,12 +59,13 @@ function flip(card: Card) {
         open.forEach((item) => {
           item.matched = true;
         });
-        soundManager.play("correct");
+        void soundManager.play("correct");
+        soundManager.speak("找到一对动物朋友啦！");
       } else {
         open.forEach((item) => {
           item.flipped = false;
         });
-        soundManager.play("retry");
+        void soundManager.play("retry");
       }
       locked.value = false;
       if (complete.value)
@@ -81,8 +90,21 @@ reset();
       subtitle="记住位置，找到 6 对动物朋友"
       emoji="🧠"
     />
+    <section v-if="!started" class="story-start story-start--memory">
+      <div class="story-start__scene" aria-hidden="true">
+        <span>🧠</span><span>🐶</span><span>🐶</span>
+      </div>
+      <p class="eyebrow">记忆力小游戏</p>
+      <h1>帮助动物朋友找到伙伴</h1>
+      <p>
+        每次翻开两张卡片。图案一样就配对成功，不一样也没关系，记住它们的位置再来一次。
+      </p>
+      <button class="primary-button primary-button--large" @click="start">
+        <Play fill="currentColor" /> 听声音并开始
+      </button>
+    </section>
     <LevelComplete
-      v-if="complete"
+      v-else-if="complete"
       :correct="symbols.length"
       :total="symbols.length"
       :title="`${moves} 步完成配对！`"

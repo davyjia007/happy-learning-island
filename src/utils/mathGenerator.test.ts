@@ -15,6 +15,16 @@ describe("math question generator", () => {
     expect(generateChallenge(2)).toHaveLength(7);
   });
 
+  it("keeps kindergarten challenges to five questions and two choices", () => {
+    const challenge = generateChallenge(1);
+    expect(challenge).toHaveLength(5);
+    challenge.forEach((question) => {
+      expect(question.answers).toHaveLength(2);
+      expect(Number(question.correctAnswer)).toBeGreaterThanOrEqual(1);
+      expect(Number(question.correctAnswer)).toBeLessThanOrEqual(3);
+    });
+  });
+
   it("never creates a negative subtraction answer", () => {
     for (let i = 0; i < 100; i += 1) {
       const question = generateMathQuestion(4, "subtraction");

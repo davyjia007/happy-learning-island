@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
+import { Play } from "@lucide/vue";
 import ActivityHeader from "@/ui/ActivityHeader.vue";
 import LevelComplete from "@/ui/LevelComplete.vue";
 import { englishWords, type EnglishWord } from "@/data/english/words";
@@ -7,6 +8,7 @@ import { useProgressStore } from "@/stores/progress";
 import { soundManager } from "@/services/sound";
 
 const progress = useProgressStore();
+const started = ref(false);
 const total = 8;
 const round = ref(0);
 const correct = ref(0);
@@ -26,13 +28,21 @@ function createRound() {
     ).slice(0, 5),
   ]);
   bonk.value = "";
-  soundManager.speak(target.value.word, "en-US");
+  if (started.value) soundManager.speak(target.value.word, "en-US");
 }
 function reset() {
   round.value = 0;
   correct.value = 0;
   done.value = false;
   createRound();
+}
+async function start() {
+  started.value = true;
+  await soundManager.unlock();
+  await soundManager.play("level");
+  createRound();
+  soundManager.speak("听单词，看图片，点中正确的小地鼠！");
+  window.setTimeout(() => soundManager.speak(target.value.word, "en-US"), 1400);
 }
 function choose(word: EnglishWord) {
   if (word.id !== target.value.id) {
@@ -72,8 +82,19 @@ reset();
       subtitle="看图片，点中正确的英文单词"
       emoji="🔨"
     />
+    <section v-if="!started" class="story-start story-start--whack">
+      <div class="story-start__scene" aria-hidden="true">
+        <span>🔨</span><span>🐹</span><span>🔤</span>
+      </div>
+      <p class="eyebrow">英语反应游戏</p>
+      <h1>听单词，找到正确的小地鼠</h1>
+      <p>先听英文发音，再看图片。点击带着正确单词的小地鼠，答错可以继续找。</p>
+      <button class="primary-button primary-button--large" @click="start">
+        <Play fill="currentColor" /> 听声音并开始
+      </button>
+    </section>
     <LevelComplete
-      v-if="done"
+      v-else-if="done"
       :correct="correct"
       :total="total"
       title="Word Master!"
