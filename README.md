@@ -1,112 +1,160 @@
-# simple educational games for kids
+# 快乐学习岛 · Happy Learning Island
 
-The project is WIP. I only got a couple of _hours_ in the next month. Will see how far I can push this...
-Project _coding_ language is english.
-Anyway: As long as no native english speaker can contribute to this project, I am only able to provide german sounds.
-Soon I may add chinese as well...
+面向 4～8 岁儿童的游戏化学习 PWA。孩子可以在六座学习岛之间探险，通过汉字、数学、
+英语、古诗、趣味知识和小游戏获得星星与金币；家长可以在本机查看学习节奏并调整设置。
 
-## Objective
+> 核心原则：快乐学习、即时鼓励、每天一点点进步。无广告、无第三方追踪，不要求姓名、
+> 电话或邮箱，第一阶段的学习数据只保存在当前浏览器。
 
-Simple HTML/JS educational games for children
+- 在线体验：<https://davyjia007.github.io/happy-learning-island/>
+- 源代码：<https://github.com/davyjia007/happy-learning-island>
+- 主要终端：iPad mini；同时适配 375/390 手机、768/1024 平板和 1440 桌面浏览器
 
-## Boundaries
+## 项目截图
 
-- Code should be as simple as possible, so it's easy for everyone to extend
-- Must run offline (e.g. by simply copying to a smartphone, tablet, raspberry pi, laptop, ...)
+![快乐学习岛 iPad 首页](docs/screenshots/home-ipad.png)
 
-## Available Games
-This section shows a list of implemented Games, for planned Games see Project Page Issues. 
+截图文件位于 `docs/screenshots/`，便于后续版本持续更新。
 
-### Memory
-Memory Games with:
-- Letters and numbers
-- Animals
-Alphabetic Games with:
-- Drag and Drop letters on letters
-- Drag letters to a word
-Arithmetic Games:
-- Calculations with +- for equations with solutions between 0 and 18
-Other Games:
-- Text to speech. Provide a text and let the computer read it out loud. Uses the Web Speech API. This currently might not function well on all browsers. Furthermore, it definitely has some room for improvements.
+## 已实现功能
 
-## Project setup
-### Framework decision
-This project uses vue now.
-Why? 
+- 学习冒险地图：语文、数学、英语、诗词、知识、游戏六座岛屿与星星解锁路径
+- 语文岛：32 个汉字、拼音声母/韵母、看图识字、汉字找朋友、中文朗读
+- 数学岛：四级动态题目生成器，覆盖数量、加减法、比较、排序与规律，每局 7 题
+- 英语岛：9 类 54 个单词、图片与浏览器发音、单词闯关、大小写 ABC 城堡
+- 诗词岛：20 首常见启蒙古诗、作者与朝代、整首/逐句朗读、填空、排序、看图猜诗
+- 知识岛：动物、恐龙、太空、海洋、昆虫、身体、交通、天气、植物短卡与趣味问答
+- 小游戏：记忆翻牌、数字气球、单词打地鼠；汉字配对与诗句拼图集成在学科模块中
+- 游戏化成长：星星、金币、爱心、连续学习天数、关卡奖励、每日任务和奖励宝箱
+- 角色与装扮：五种冒险伙伴、帽子/配饰/宠物商店、本地金币购买与换装
+- 家长中心：成年人算术门、当天/本周记录、各科学习、正确率、声音/时间/难度设置
+- PWA：离线缓存、自动更新、桌面图标、iOS 主屏幕图标、GitHub Pages 自动部署
 
-- After the first super simple game, I realized that it's way more pain in the a* than expected to do everything vanilla.  
-- Vue is completely new for me, but even with my pretty limited web ui experience, I felt quite comfortable with it after only about 3 hours of practice. 
-- I also considered Angular, but even though I did make small PoC apps with it, it felt more complicated. 
-- React seems to be a bit more complicated. At least for me after reading the first tutorial.   
-- OpenUi5 suites games not really well. It's rather made for enterprise applications with tables, diagrams and formulars.
-- ... Another one from the thousands of frameworks I didn't even google, because there are just too many.   
+## 技术栈
 
-### Setup
-1. Clone the repository
-2. Install npm:
-[npm](https://www.npmjs.com/get-npm)
-3. Install nvm [nvm](https://github.com/nvm-sh/nvm)
-4. run `nvm install 16; nvm use 16`
-5. run `npm install`
+- Vue 3 + TypeScript + Composition API
+- Vite 7 + Vue Router（Hash 模式，适配 GitHub Pages 刷新）
+- Pinia + `localStorage` 持久化
+- CSS 响应式布局与轻量动画
+- Web Audio API + SpeechSynthesis（`zh-CN` / `en-US`）
+- Lucide 图标、vite-plugin-pwa / Workbox
+- Vitest、Vue Test Utils、ESLint、vue-tsc
 
-### Compiles and hot-reloads for development
+## 本地运行
 
-```
-npm run serve
+需要 Node.js 20.19+（推荐 Node.js 24）和 npm 10+。
+
+```bash
+npm install
+npm run dev
 ```
 
-### Compiles and minifies for production
+浏览器打开终端中显示的本地地址。
 
-```
-nvm use 16; npm run build
-```
+常用命令：
 
-### Lints and fixes files
-
-```
-npm run lint
-```
-
-### Formate code:
-```
-npm run prettier
+```bash
+npm run lint       # ESLint
+npm run typecheck  # TypeScript
+npm run test       # 单元测试
+npm run build      # 类型检查 + 生产构建
+npm run preview    # 预览 dist
 ```
 
-### Release
-Run: `npm run tag-deployment`
+## 项目结构
 
-### Distribute
-For some reason it's currently almost impossible to get a free and valid SSL certificate for the current webhoster (see distribute old).
-Therefore, I simply decided to a github page again to distribute the content. 
-But: This made the repository unnecessary huge and was horrible to maintain.
-Therefore, I just created a second repository https://github.com/timmalich/edukiz_live. 
+```text
+src/
+├─ config/              # 产品名、角色等全局配置
+├─ data/
+│  ├─ chinese/          # 汉字与拼音
+│  ├─ english/          # 英语单词
+│  ├─ knowledge/        # 趣味知识卡
+│  └─ poems/            # 古诗数据库
+├─ router/              # 学习页与小游戏路由
+├─ services/            # 声音与语音服务
+├─ stores/              # 本地学习进度、奖励与设置
+├─ styles/              # 儿童 UI、动画、响应式断点
+├─ types/               # 题目与学习结果类型
+├─ ui/                  # 通用答题、页头、反馈组件
+├─ utils/               # 数学动态题目生成器
+└─ views/               # 首页、各学习岛、小游戏、家长中心
+public/                 # PWA 图标与静态入口资源
+.github/workflows/      # CI 与 GitHub Pages 发布
+```
 
-To distribute: 
-- clone the other repository too
-- Name it edukiz_live
-- put it next to this repository
-- run: `nvm use 16; npm run deploy-github`
+应用名称统一在 `src/config/app.ts` 中配置。若修改 GitHub 仓库名，同时更新
+`vite.config.ts` 中的 Pages `base`。
 
-### Distribute (deprecated but still alive)
-I'm just using the first recommended free webhoster for distribution. 
-Previously I just put the 'dist' folder on a separate github branch and distributed it directly as github page.
-But: This makes the repository unnecessary huge and is horrible to maintain.
-If you want to contribute you may just contact me for the transcrypted ftp password.
+## 扩充学习内容
 
-#### install transcrypt
-    git clone https://github.com/elasticdog/transcrypt.git
-    cd transcrypt/
-    #Linux:
-    sudo ln -s ${PWD}/transcrypt /usr/local/bin/transcrypt
-    
-#### initialize transcrypt for this repo once by:
-    cd /c/dev/git-repos/runtime-api
-    transcrypt -c aes-256-cbc -p 'ThePassword' 
+### 增加汉字
 
-#### install ncftp
-    sudo apt-get install ncftp
-    
-#### Distribute
-    ./scripts/distribute.sh 
+编辑 `src/data/chinese/characters.ts`，为每项提供稳定 `id`、汉字、拼音、例词、
+Emoji 场景和短句。不要在 Vue 页面内直接写题库。
 
-## Feature TODOs
+### 增加英语单词
+
+编辑 `src/data/english/words.ts`。单词类别应属于现有 9 类之一，或同时扩充
+`EnglishCategory`、`englishCategories` 与 `categoryNames`。
+
+### 增加古诗
+
+编辑 `src/data/poems/poems.ts`。提交前请逐项校对标题、作者、朝代、标点和原文；并提供
+简短场景、儿童解释和一道填空题。
+
+### 增加知识卡
+
+编辑 `src/data/knowledge/facts.ts`，保持“一张卡只讲一个知识点”，正文使用儿童能理解的
+短句，并提供 3 个答案的轻量问答。
+
+### 扩展数学题型
+
+在 `src/utils/mathGenerator.ts` 增加纯函数生成器，并为题目范围、正确答案和选项唯一性补充
+Vitest 测试。不要存储大量固定加减法题。
+
+### 增加小游戏
+
+1. 在 `src/views/games/` 新建独立组件；
+2. 在 `src/router/index.ts` 注册懒加载路由；
+3. 在 `src/views/GamesView.vue` 添加入口；
+4. 完成时调用 `progress.completeActivity()` 统一记录奖励；
+5. 确保所有核心触摸目标至少 48px，并在 375px 宽度检查无横向溢出。
+
+## 数据与儿童隐私
+
+- 学习进度、金币、角色和家长设置保存在浏览器 `localStorage`
+- 不接入广告、Google Analytics、Facebook Pixel 或第三方用户追踪
+- 不采集姓名、邮箱、电话、位置、照片、录音
+- 浏览器朗读使用设备自带 SpeechSynthesis，不上传儿童语音
+- 家长可以在家长中心双重确认后清除全部本地记录
+
+清除浏览器网站数据、使用隐私模式或更换设备会丢失当前进度。未来接入云同步时，应先加入
+明确的家长同意、最小化采集和儿童隐私合规设计。
+
+## GitHub Pages 部署
+
+推送到 `main` 后，`.github/workflows/deploy-pages.yml` 会依次执行安装、Lint、测试、构建并
+发布 `dist/`。首次为新仓库启用时，在 **Settings → Pages → Build and deployment** 选择
+**GitHub Actions**。
+
+本项目使用 Hash Router，因此学习页刷新不会依赖服务器重写规则；PWA 资源路径会在 GitHub
+Actions 环境自动切换到 `/happy-learning-island/`。
+
+## 开源基础与改造说明
+
+工程起点是 [timmalich/edukiz](https://github.com/timmalich/edukiz)（MIT License）。本项目
+保留其 MIT 版权声明，并完成了以下重构：
+
+- Vue 2 / Vue CLI / JavaScript 升级为 Vue 3 / Vite / TypeScript / Pinia
+- 删除旧德语音频、旧图像素材、旧 FTP/证书发布文件和原有学习组件
+- 重建信息架构、题库、PWA、儿童 UI、奖励进度、家长中心和自动化测试
+
+产品研究同时参考了 Sugarizer（Apache-2.0）的模块化活动、Oppia（Apache-2.0）的数据驱动
+练习、Kolibri（MIT）的离线优先、Antura（BSD-2-Clause）的冒险奖励、Rapid Router
+（AGPL-3.0）的渐进关卡和 Materia（AGPL-3.0）的统一反馈。这里只参考产品思路，未复制这些
+项目的代码或美术资产。详见 [NOTICE.md](NOTICE.md)。
+
+## License
+
+[MIT](LICENSE)。
