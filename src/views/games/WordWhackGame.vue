@@ -42,7 +42,10 @@ async function start() {
   await soundManager.play("level");
   createRound();
   soundManager.speak("听单词，看图片，点中正确的小地鼠！");
-  window.setTimeout(() => soundManager.speak(target.value.word, "en-US"), 1400);
+  window.setTimeout(
+    () => soundManager.narrate(target.value.word, "en-US"),
+    1400,
+  );
 }
 function choose(word: EnglishWord) {
   if (word.id !== target.value.id) {

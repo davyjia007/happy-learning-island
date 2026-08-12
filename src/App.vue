@@ -13,6 +13,7 @@ const progress = useProgressStore();
 const showNavigation = computed(() => route.meta.hideNavigation !== true);
 
 function unlockSound() {
+  soundManager.activateSpeech();
   void soundManager.unlock();
   window.removeEventListener("pointerdown", unlockSound);
   window.removeEventListener("touchstart", unlockSound);

@@ -81,7 +81,7 @@ function startChallenge(chosen = level.value) {
       ? "伸出小手指，一个一个点着数，我们出发吧！"
       : "慢慢看、认真想，你一定可以！";
   void soundManager.play("tap");
-  window.setTimeout(speakQuestion, 120);
+  window.setTimeout(() => speakQuestion(true), 120);
 }
 
 function handleCorrect() {
@@ -105,15 +105,16 @@ function next() {
     answered.value = false;
     hintVisible.value = false;
     guideMessage.value = "看看图片，用小手指点一点吧。";
-    window.setTimeout(speakQuestion, 120);
+    window.setTimeout(() => speakQuestion(true), 120);
   }
 }
 
-function speakQuestion() {
+function speakQuestion(automatic = false) {
   if (!current.value) return;
-  soundManager.speak(
-    current.value.speak ?? current.value.prompt.replace(/[？?]/g, ""),
-  );
+  const text =
+    current.value.speak ?? current.value.prompt.replace(/[？?]/g, "");
+  if (automatic) soundManager.narrate(text);
+  else soundManager.speak(text);
 }
 
 function showHint() {
@@ -212,7 +213,7 @@ function handleRetry() {
         </p>
         <h2 class="math-prompt">{{ current.prompt }}</h2>
         <div class="learning-help-row">
-          <button class="listen-again" @click="speakQuestion">
+          <button class="listen-again" @click="speakQuestion()">
             <Volume2 /> 听题目
           </button>
           <button class="hint-button" @click="showHint">

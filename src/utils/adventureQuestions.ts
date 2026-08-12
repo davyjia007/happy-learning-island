@@ -48,7 +48,7 @@ function englishQuestion(): AdventureQuestion {
     answers: shuffled([target.word, ...wrong]),
     correctAnswer: target.word,
     explanation: `${target.emoji} ${target.word}，意思是“${target.meaning}”。`,
-    speak: `What is this? ${target.meaning}.`,
+    speak: "What is this?",
   };
 }
 

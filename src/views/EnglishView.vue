@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { Volume2, CheckCircle2, Play, BookOpen, CaseUpper } from "@lucide/vue";
 import ActivityHeader from "@/ui/ActivityHeader.vue";
 import AnswerChoices from "@/ui/AnswerChoices.vue";
@@ -37,10 +37,18 @@ const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 function speak(word = selected.value.word) {
   soundManager.speak(word, "en-US", 0.78);
 }
+function narrateCurrentWord() {
+  soundManager.narrate(
+    `${selected.value.word}. ${selected.value.word}.`,
+    "en-US",
+    0.72,
+  );
+}
 function selectCategory(value: EnglishCategory) {
   category.value = value;
   selected.value =
     englishWords.find((word) => word.category === value) ?? englishWords[0];
+  narrateCurrentWord();
 }
 function learn() {
   if (isLearned.value) return;
@@ -77,6 +85,15 @@ function startQuiz() {
   done.value = false;
   answered.value = false;
   tab.value = "quiz";
+  window.setTimeout(narrateQuizQuestion, 120);
+}
+function narrateQuizQuestion() {
+  if (!current.value) return;
+  soundManager.narrate(
+    String(current.value.speak ?? current.value.correctAnswer),
+    "en-US",
+    0.72,
+  );
 }
 function handleCorrect() {
   correct.value += 1;
@@ -96,8 +113,12 @@ function next() {
   } else {
     index.value += 1;
     answered.value = false;
+    window.setTimeout(narrateQuizQuestion, 120);
   }
 }
+
+onMounted(narrateCurrentWord);
+onBeforeUnmount(() => soundManager.stopSpeech());
 </script>
 
 <template>

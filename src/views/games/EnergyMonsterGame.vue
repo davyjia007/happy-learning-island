@@ -130,12 +130,17 @@ function startChapter(index: number) {
   guide.value = rainbowChapters[index].story;
   screen.value = "play";
   scrollToTop();
-  window.setTimeout(speakCurrentMission, 350);
+  window.setTimeout(narrateCurrentMission, 350);
 }
 
 function speakCurrentMission() {
   if (!currentMission.value) return;
   soundManager.speak(currentMission.value.narration);
+}
+
+function narrateCurrentMission() {
+  if (!currentMission.value) return;
+  soundManager.narrate(currentMission.value.narration);
 }
 
 async function toggleSound() {
@@ -224,7 +229,7 @@ function continueAfterReward() {
   }
   missionIndex.value += 1;
   resetInteraction();
-  window.setTimeout(speakCurrentMission, 250);
+  window.setTimeout(narrateCurrentMission, 250);
 }
 
 function resetInteraction() {

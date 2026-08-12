@@ -41,11 +41,15 @@ async function collectSun() {
   guide.value = "阳光收集成功！完成小题，让向日葵发射星星。";
   question.value = generateAdventureQuestion();
   await soundManager.play("coin");
-  window.setTimeout(speakQuestion, 250);
+  window.setTimeout(narrateQuestion, 250);
 }
 
 function speakQuestion() {
   soundManager.speak(question.value.speak ?? question.value.prompt);
+}
+
+function narrateQuestion() {
+  soundManager.narrate(question.value.speak ?? question.value.prompt);
 }
 
 function retry() {

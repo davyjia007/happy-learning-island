@@ -1775,6 +1775,60 @@ h3 {
   max-width: 100%;
   min-width: 0;
 }
+.poem-tabs,
+.poem-selector,
+.poem-learning-path__steps {
+  scrollbar-width: none;
+}
+.poem-tabs::-webkit-scrollbar,
+.poem-selector::-webkit-scrollbar,
+.poem-learning-path__steps::-webkit-scrollbar {
+  display: none;
+}
+.poem-learning-path {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 22px;
+  margin-bottom: 18px;
+  padding: 22px 26px;
+  border: 3px solid rgba(255, 255, 255, 0.9);
+  border-radius: 26px;
+  background:
+    radial-gradient(
+      circle at 90% 0,
+      rgba(255, 211, 107, 0.24),
+      transparent 36%
+    ),
+    linear-gradient(135deg, #fffdf5, #fff4dd);
+  box-shadow: var(--shadow-soft);
+}
+.poem-learning-path h1 {
+  margin: 5px 0 7px;
+  font-size: clamp(1.35rem, 3vw, 2rem);
+}
+.poem-learning-path p:last-child {
+  margin: 0;
+  color: var(--muted);
+}
+.poem-learning-path__steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+.poem-learning-path__steps span {
+  display: grid;
+  place-items: center;
+  min-width: 62px;
+  min-height: 42px;
+  padding: 6px 8px;
+  border-radius: 13px;
+  background: white;
+  color: #9b642b;
+  font-size: 0.78rem;
+  font-weight: 900;
+  box-shadow: 0 6px 14px rgba(133, 93, 37, 0.09);
+}
 .poem-selector {
   display: flex;
   gap: 10px;
@@ -1823,6 +1877,9 @@ h3 {
   background: white;
   box-shadow: var(--shadow);
 }
+.poem-stage--rich {
+  min-height: 650px;
+}
 .poem-scene {
   position: relative;
   display: grid;
@@ -1859,6 +1916,24 @@ h3 {
   background: rgba(255, 255, 255, 0.82);
   color: #52697a;
   font-size: 0.88rem;
+}
+.poem-scene__story {
+  position: relative;
+  z-index: 1;
+  width: min(460px, 100%);
+  margin-top: 28px;
+}
+.poem-scene__story > span {
+  display: inline-flex;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #ffd973;
+  color: #654a21;
+  font-size: 0.76rem;
+  font-weight: 900;
+}
+.poem-scene__story p {
+  margin-top: 10px;
 }
 .poem-paper {
   display: flex;
@@ -1899,6 +1974,54 @@ h3 {
   width: 18px;
   color: #c88935;
 }
+.poem-discovery {
+  display: grid;
+  gap: 13px;
+  width: 100%;
+  margin-top: 22px;
+  text-align: left;
+}
+.poem-discovery > div > span {
+  color: #9b6d2d;
+  font-size: 0.78rem;
+  font-weight: 900;
+}
+.poem-keywords {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 7px;
+}
+.poem-keywords button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 2px solid #f0d59d;
+  border-radius: 12px;
+  background: white;
+  color: #76552e;
+  font-weight: 800;
+  cursor: pointer;
+}
+.poem-keywords svg {
+  width: 14px;
+}
+.poem-discovery > p {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 11px 13px;
+  border-radius: 14px;
+  background: #fff3ce;
+  color: #76552e;
+  font-size: 0.84rem;
+}
+.poem-discovery > p svg {
+  flex: 0 0 auto;
+  width: 17px;
+}
 .poem-actions {
   display: flex;
   flex-wrap: wrap;
@@ -1926,6 +2049,166 @@ h3 {
   margin: 24px 0;
   font-family: serif;
   font-size: clamp(2rem, 6vw, 3.4rem);
+}
+.poem-interaction-card {
+  display: grid;
+  justify-items: center;
+  width: min(860px, 100%);
+  min-height: 570px;
+  margin: auto;
+  padding: clamp(26px, 6vw, 54px);
+  border: 5px solid white;
+  border-radius: 34px;
+  background:
+    radial-gradient(
+      circle at 12% 8%,
+      rgba(131, 209, 255, 0.24),
+      transparent 30%
+    ),
+    linear-gradient(145deg, #fffdf6, #fff1d5);
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+.poem-interaction-card > h1 {
+  margin: 14px 0;
+  font-size: clamp(1.7rem, 4vw, 2.5rem);
+}
+.poem-interaction-card__scene {
+  font-size: clamp(4rem, 11vw, 7rem);
+  animation: float 4s ease-in-out infinite;
+}
+.repeat-progress {
+  display: flex;
+  gap: 9px;
+  margin: 12px 0 20px;
+}
+.repeat-progress span {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 3px solid #e6d7ba;
+  border-radius: 50%;
+  background: white;
+  color: #a7977d;
+  font-weight: 900;
+}
+.repeat-progress span.active {
+  border-color: #ef9a46;
+  color: #cf6f23;
+  box-shadow: 0 0 0 6px rgba(239, 154, 70, 0.13);
+}
+.repeat-progress span.done {
+  border-color: #59bd88;
+  background: #59bd88;
+  color: white;
+}
+.repeat-line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: min(580px, 100%);
+  min-height: 86px;
+  padding: 14px 20px;
+  border: 3px solid #efcc88;
+  border-radius: 22px;
+  background: white;
+  color: #604926;
+  font-family: serif;
+  font-size: clamp(1.35rem, 4vw, 2rem);
+  cursor: pointer;
+}
+.repeat-line svg {
+  width: 25px;
+  color: #d8882c;
+}
+.rhythm-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: min(600px, 100%);
+  min-height: 75px;
+  margin: 18px 0;
+  padding: 13px 17px;
+  border-radius: 20px;
+  background: white;
+  color: #5c4523;
+  font-family: serif;
+  font-size: clamp(1.25rem, 3vw, 1.8rem);
+}
+.rhythm-line button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 12px;
+  background: #fff0c8;
+  color: #8c6026;
+  font-family: sans-serif;
+  font-weight: 900;
+  cursor: pointer;
+}
+.rhythm-line svg {
+  width: 17px;
+}
+.rhythm-track {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 7px;
+  width: min(620px, 100%);
+  margin-bottom: 22px;
+}
+.rhythm-track span {
+  display: grid;
+  place-items: center;
+  min-height: 42px;
+  border-radius: 12px;
+  background: #eee6d7;
+  color: #9c8d74;
+  font-size: 0.72rem;
+  font-weight: 900;
+}
+.rhythm-track span.lit {
+  background: linear-gradient(135deg, #ffb857, #ff7e6d);
+  color: white;
+  transform: translateY(-3px);
+  box-shadow: 0 8px 14px rgba(227, 113, 77, 0.2);
+}
+.rhythm-pad {
+  display: grid;
+  place-items: center;
+  width: 170px;
+  height: 170px;
+  border: 7px solid rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  background: linear-gradient(145deg, #ff9d5f, #ff637c);
+  color: white;
+  box-shadow:
+    0 14px 0 #d75367,
+    0 24px 28px rgba(177, 74, 86, 0.24);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.rhythm-pad:active {
+  transform: translateY(8px);
+  box-shadow:
+    0 6px 0 #d75367,
+    0 13px 19px rgba(177, 74, 86, 0.2);
+}
+.rhythm-pad svg {
+  width: 42px;
+  height: 42px;
+}
+.rhythm-pad strong {
+  font-size: 1.25rem;
+}
+.rhythm-pad small {
+  opacity: 0.88;
 }
 .ordered-lines {
   display: grid;
@@ -3360,8 +3643,22 @@ h3 {
   .poem-stage {
     grid-template-columns: 1fr;
   }
+  .poem-learning-path {
+    grid-template-columns: 1fr;
+  }
+  .poem-learning-path__steps {
+    grid-template-columns: repeat(6, minmax(58px, 1fr));
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
   .poem-scene {
     min-height: 350px;
+  }
+  .poem-stage--rich {
+    min-height: 0;
+  }
+  .rhythm-track {
+    grid-template-columns: repeat(4, 1fr);
   }
   .scene-options {
     grid-template-columns: 1fr;
@@ -3437,6 +3734,25 @@ h3 {
 }
 
 @media (max-width: 390px) {
+  .poem-learning-path,
+  .poem-interaction-card,
+  .poem-game-card {
+    padding-inline: 16px;
+  }
+  .poem-learning-path__steps {
+    grid-template-columns: repeat(3, 1fr);
+    overflow: visible;
+  }
+  .poem-learning-path__steps span {
+    min-width: 0;
+  }
+  .rhythm-line {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .rhythm-line button {
+    justify-content: center;
+  }
   .avatar-grid {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -5029,6 +5345,25 @@ h3 {
 }
 
 @media (max-width: 640px) {
+  .poem-learning-path,
+  .poem-interaction-card,
+  .poem-game-card {
+    padding-inline: 16px;
+  }
+  .poem-learning-path__steps {
+    grid-template-columns: repeat(3, 1fr);
+    overflow: visible;
+  }
+  .poem-learning-path__steps span {
+    min-width: 0;
+  }
+  .rhythm-line {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .rhythm-line button {
+    justify-content: center;
+  }
   .games-v3__titlebar {
     align-items: start;
   }

@@ -26,7 +26,7 @@ const learned = computed(() =>
 );
 function open(fact: KnowledgeFact) {
   selected.value = fact;
-  soundManager.speak(fact.fact);
+  soundManager.speak(`${fact.title}。${fact.fact}。${fact.question}`);
 }
 function complete() {
   if (!selected.value || learned.value) return;

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import {
   Volume2,
   CheckCircle2,
@@ -43,6 +43,10 @@ function speakCharacter(item = selected.value) {
   soundManager.speak(`${item.character}，${item.word}。${item.sentence}`);
 }
 
+function narrateCharacter(item = selected.value) {
+  soundManager.narrate(`${item.character}，${item.word}。${item.sentence}`);
+}
+
 function learnSelected() {
   if (isLearned.value) return;
   progress.completeActivity({
@@ -82,6 +86,14 @@ function startQuiz() {
   quizDone.value = false;
   answered.value = false;
   tab.value = "quiz";
+  window.setTimeout(narrateQuizQuestion, 120);
+}
+
+function narrateQuizQuestion() {
+  if (!currentQuestion.value) return;
+  soundManager.narrate(
+    `${currentQuestion.value.prompt}。${currentQuestion.value.speak ?? ""}`,
+  );
 }
 
 function nextMatch() {
@@ -93,6 +105,10 @@ function nextMatch() {
     .map((candidate) => candidate.character);
   matchItem.value = item;
   matchChoices.value = shuffled([item.character, ...wrong]);
+  window.setTimeout(
+    () => soundManager.narrate(`哪一个汉字是${item.word}的朋友？`),
+    120,
+  );
 }
 
 function startMatch() {
@@ -140,8 +156,12 @@ function nextQuestion() {
   } else {
     questionIndex.value += 1;
     answered.value = false;
+    window.setTimeout(narrateQuizQuestion, 120);
   }
 }
+
+onMounted(narrateCharacter);
+onBeforeUnmount(() => soundManager.stopSpeech());
 </script>
 
 <template>
@@ -172,7 +192,7 @@ function nextQuestion() {
       <div class="learning-list-panel">
         <div class="panel-title">
           <div>
-            <p class="eyebrow">32 个基础汉字</p>
+            <p class="eyebrow">{{ chineseCharacters.length }} 个基础汉字</p>
             <h2>点一点，听一听</h2>
           </div>
           <span
@@ -269,6 +289,12 @@ function nextQuestion() {
         <p class="quiz-counter">第 {{ matchRound + 1 }} / 5 题</p>
         <div class="quiz-visual">{{ matchItem.emoji }}</div>
         <h2>哪一个汉字是“{{ matchItem.word }}”的朋友？</h2>
+        <button
+          class="listen-again"
+          @click="soundManager.speak(`哪一个汉字是${matchItem.word}的朋友？`)"
+        >
+          <Volume2 /> 听题目
+        </button>
         <AnswerChoices
           :key="matchRound"
           :answers="matchChoices"
@@ -297,6 +323,16 @@ function nextQuestion() {
         </p>
         <div class="quiz-visual">{{ currentQuestion.visual }}</div>
         <h2>{{ currentQuestion.prompt }}</h2>
+        <button
+          class="listen-again"
+          @click="
+            soundManager.speak(
+              `${currentQuestion.prompt}。${currentQuestion.speak ?? ''}`,
+            )
+          "
+        >
+          <Volume2 /> 听题目
+        </button>
         <AnswerChoices
           :answers="currentQuestion.answers"
           :correct-answer="currentQuestion.correctAnswer"

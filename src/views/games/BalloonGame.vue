@@ -28,10 +28,14 @@ async function start() {
   await soundManager.unlock();
   await soundManager.play("level");
   soundManager.speak("数字气球起飞啦！算一算，再点正确的气球。");
-  window.setTimeout(speakQuestion, 1300);
+  window.setTimeout(narrateQuestion, 1300);
 }
 function speakQuestion() {
   soundManager.speak(question.value.speak ?? question.value.prompt);
+}
+
+function narrateQuestion() {
+  soundManager.narrate(question.value.speak ?? question.value.prompt);
 }
 function choose(answer: number) {
   if (answer !== question.value.correctAnswer) {
@@ -55,7 +59,7 @@ function choose(answer: number) {
     } else {
       round.value += 1;
       question.value = generateMathQuestion(2, "addition");
-      window.setTimeout(speakQuestion, 150);
+      window.setTimeout(narrateQuestion, 150);
     }
   }, 450);
 }
