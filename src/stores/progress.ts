@@ -28,6 +28,12 @@ interface DailyRecord {
   subjectCounts: Record<SubjectId, number>;
 }
 
+interface AdventureProgress {
+  rainbowChapter: number;
+  rainbowStickers: string[];
+  bestCombo: number;
+}
+
 interface PersistedState {
   profile: Profile;
   settings: Settings;
@@ -40,6 +46,7 @@ interface PersistedState {
   subjects: Record<SubjectId, SubjectProgress>;
   daily: DailyRecord;
   inventory: string[];
+  adventure: AdventureProgress;
 }
 
 const subjectIds: SubjectId[] = [
@@ -91,6 +98,7 @@ const defaults = (): PersistedState => ({
   },
   daily: emptyDaily(),
   inventory: [],
+  adventure: { rainbowChapter: 0, rainbowStickers: [], bestCombo: 0 },
 });
 
 function loadState(): PersistedState {
@@ -109,6 +117,7 @@ function loadState(): PersistedState {
         stored.daily?.date === todayKey()
           ? { ...base.daily, ...stored.daily }
           : emptyDaily(),
+      adventure: { ...base.adventure, ...stored.adventure },
     };
     subjectIds.forEach((id) => {
       state.subjects[id] = { ...emptySubject(), ...state.subjects[id] };
@@ -137,6 +146,7 @@ export const useProgressStore = defineStore("progress", () => {
   const inventory = computed(() => state.inventory);
   const daily = computed(() => state.daily);
   const studyDays = computed(() => state.studyDays);
+  const adventure = computed(() => state.adventure);
   const totalCompleted = computed(() =>
     subjectIds.reduce((sum, id) => sum + state.subjects[id].completed, 0),
   );
@@ -301,6 +311,17 @@ export const useProgressStore = defineStore("progress", () => {
     state.settings[key] = value;
   }
 
+  function saveRainbowChapter(chapter: number, sticker: string, combo: number) {
+    state.adventure.rainbowChapter = Math.max(
+      state.adventure.rainbowChapter,
+      chapter,
+    );
+    if (!state.adventure.rainbowStickers.includes(sticker)) {
+      state.adventure.rainbowStickers.push(sticker);
+    }
+    state.adventure.bestCombo = Math.max(state.adventure.bestCombo, combo);
+  }
+
   function resetAll() {
     Object.assign(state, defaults());
     state.profile.hasChosenAvatar = true;
@@ -318,6 +339,7 @@ export const useProgressStore = defineStore("progress", () => {
     inventory,
     daily,
     studyDays,
+    adventure,
     toast,
     totalCompleted,
     accuracy,
@@ -333,6 +355,7 @@ export const useProgressStore = defineStore("progress", () => {
     startSession,
     saveSessionMinutes,
     setSetting,
+    saveRainbowChapter,
     resetAll,
     notify,
   };

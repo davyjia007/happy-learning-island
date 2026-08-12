@@ -58,6 +58,7 @@ const router = createRouter({
       path: "/games/energy-monsters",
       name: "energy-monsters",
       component: () => import("@/views/games/EnergyMonsterGame.vue"),
+      meta: { hideNavigation: true },
     },
     {
       path: "/games/sun-garden",
